@@ -23,22 +23,6 @@ const SORT_COLUMNS = new Map<string, string>([
   ['albumArtistName', 'artist.Name'],
 ]);
 
-const RESULT_COLUMNS: [column: string, alias: string][] = [
-  ['track.TrackId', 'trackId'],
-  ['track.Name', 'name'],
-  ['album.AlbumId', 'albumId'],
-  ['album.Title', 'albumTitle'],
-  ['artist.Name', 'artistName'],
-  ['genre.GenreId', 'genreId'],
-  ['genre.Name', 'genreName'],
-  ['mediaType.MediaTypeId', 'mediaTypeId'],
-  ['mediaType.Name', 'mediaTypeName'],
-  ['track.Composer', 'composer'],
-  ['track.Milliseconds', 'milliseconds'],
-  ['track.Bytes', 'bytes'],
-  ['track.UnitPrice', 'unitPrice'],
-];
-
 @Injectable()
 export class TracksService {
   constructor(
@@ -105,26 +89,34 @@ export class TracksService {
   }
 
   private createTrackQuery(): SelectQueryBuilder<Track> {
-    const [[firstColumn, firstAlias], ...restColumns] = RESULT_COLUMNS;
     const qb = this.tracksRepository
       .createQueryBuilder('track')
-      .select(firstColumn, firstAlias)
+
+      .addSelect('track.TrackId', 'trackId')
+      .addSelect('track.Name', 'name')
+      .addSelect('album.AlbumId', 'albumId')
+      .addSelect('album.Title', 'albumTitle')
+      .addSelect('artist.Name', 'artistName')
+      .addSelect('genre.GenreId', 'genreId')
+      .addSelect('genre.Name', 'genreName')
+      .addSelect('mediaType.MediaTypeId', 'mediaTypeId')
+      .addSelect('mediaType.Name', 'mediaTypeName')
+      .addSelect('track.Composer', 'composer')
+      .addSelect('track.Milliseconds', 'milliseconds')
+      .addSelect('track.Bytes', 'bytes')
+      .addSelect('track.UnitPrice', 'unitPrice')
+
       .leftJoin('albums', 'album', 'album.AlbumId = track.AlbumId')
       .leftJoin('artists', 'artist', 'artist.ArtistId = album.ArtistId')
       .leftJoin('genres', 'genre', 'genre.GenreId = track.GenreId')
       .leftJoin('media_types', 'mediaType', 'mediaType.MediaTypeId = track.MediaTypeId');
-    for (const [column, alias] of restColumns) {
-      qb.addSelect(column, alias);
-    }
     return qb;
   }
 
   private applyFilter(qb: SelectQueryBuilder<Track>, filter: string | undefined): void {
-    const term = filter?.trim() ?? '';
-    if (term.length < 2) {
-      return;
-    }
-    const pattern = `%${term.normalize('NFC').toLowerCase().replace(/[\\%_]/g, '\\$&')}%`;
+    const f = filter?.trim() ?? '';
+    if (f.length < 2) return;
+    const pattern = `%${f.normalize('NFC').toLowerCase().replace(/[\\%_]/g, '\\$&')}%`;
     qb.andWhere(
       new Brackets((where) =>
         where

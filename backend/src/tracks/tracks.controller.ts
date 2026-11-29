@@ -31,6 +31,7 @@ export class TracksController {
     @Res({ passthrough: true }) res: FastifyReply,
   ): Promise<TrackRecord> {
     const track = await this.tracksService.create(body);
+    // This is only informative, not used on the frontend
     res.header('Location', `/api/tracks/${track.trackId}`);
     return track;
   }
