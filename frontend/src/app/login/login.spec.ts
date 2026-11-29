@@ -14,12 +14,11 @@ describe('LoginComponent', () => {
     apiMock = vi.fn<ApiStubHandler>(async ({ url, method }: HttpRequest<unknown>) => {
       if (url === '/api/employees') {
         return {
-          body: [{
-            employeeId: 7,
-            firstName: 'Jane',
-            lastName: 'Doe',
-            email: 'jane@example.com',
-          }],
+          body: [
+            { employeeId: 7, firstName: 'Jane', lastName: 'Doe', email: 'jane@example.com' },
+            { employeeId: 8, firstName: 'Adam', lastName: 'Smith', email: 'adam@example.com' },
+            { employeeId: 9, firstName: 'Anna', lastName: 'Doe', email: 'anna@example.com' },
+          ],
         };
       }
 
@@ -55,6 +54,14 @@ describe('LoginComponent', () => {
 
     expect(warning.textContent).toContain('simulated login');
     expect(warning.compareDocumentPosition(employeeSelect) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('sorts employees by last name, then first name', () => {
+    const emails = Array.from(
+      fixture.nativeElement.querySelectorAll('#login-employee option[value]:not([value=""])') as NodeListOf<HTMLOptionElement>,
+    ).map(option => option.value);
+
+    expect(emails).toEqual(['anna@example.com', 'jane@example.com', 'adam@example.com']);
   });
 
   it('lists employees and creates a session for the selected email', async () => {

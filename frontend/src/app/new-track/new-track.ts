@@ -1,11 +1,11 @@
-import { Component, effect, ElementRef, inject, input, linkedSignal, output, resource, signal, untracked, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, input, linkedSignal, output, resource, signal, untracked, viewChild } from '@angular/core';
 import { form, FormField, FormRoot, required, validate, type FieldTree, type TreeValidationResult } from '@angular/forms/signals';
 import { ApiError, ApiService } from '../api.service';
 import { MAX_TRACK_DURATION_MILLISECONDS, type TrackRecord } from '@demo/shared';
 import { TracksService } from '../tracks/tracks.service';
 import { TranslationService, Translator } from '../i18n/translation.service';
 import { MessagesService } from '../messages';
-import { formatDuration } from '../tools';
+import { compareLabels, formatDuration } from '../tools';
 
 interface GenreOption {
   genreId: number;
@@ -86,6 +86,15 @@ export class NewTrack {
       return { genres, mediaTypes };
     },
   });
+
+  readonly sortedGenres = computed(() =>
+    [...(this.options.hasValue() ? this.options.value().genres : [])]
+      .sort((a, b) => compareLabels(a.name ?? '', b.name ?? '')),
+  );
+  readonly sortedMediaTypes = computed(() =>
+    [...(this.options.hasValue() ? this.options.value().mediaTypes : [])]
+      .sort((a, b) => compareLabels(a.name, b.name)),
+  );
 
   readonly trackForm = form(
     this.trackModel,

@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "build": "npm run frontend:build && npm run backend:build",
-    "dev": "concurrently --kill-others --names backend,frontend \"npm:backend:start\" \"npm:frontend:start\"",
+    "dev": "concurrently --kill-others --names backend,frontend \"npm:backend:start\" \"wait-on --timeout 60000 http-get://localhost:8080/api/tracks && npm run frontend:start\"",
     "frontend:build": "npm run build --workspace frontend",
     "backend:build": "npm run build --workspace backend",
     "frontend:test": "npm test --workspace frontend",

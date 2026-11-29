@@ -48,4 +48,23 @@ describe('Selector', () => {
     fixture.detectChanges();
     expect(component.key()).toBeUndefined();
   });
+
+  it('sorts datalist options by value', async () => {
+    fixture.componentRef.setInput('keyProvider', {
+      getKeyList: vi.fn().mockResolvedValue([
+        { key: 3, value: 'Zebra' },
+        { key: 1, value: 'Apple' },
+        { key: 2, value: null },
+      ]),
+    });
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const values = Array.from(
+      fixture.nativeElement.querySelectorAll('datalist option') as NodeListOf<HTMLOptionElement>,
+    ).map(option => option.value);
+    expect(values).toEqual(['Apple', 'Zebra']);
+  });
 });

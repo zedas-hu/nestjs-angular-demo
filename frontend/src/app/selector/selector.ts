@@ -1,9 +1,10 @@
-import { Component, effect, inject, input, model, output, resource, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, model, output, resource, untracked } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
 import type { KeyResponse } from '@demo/shared';
 import { KeyProvider } from '../keyprovider';
 import { TranslationService } from '../i18n/translation.service';
 import { MessagesService } from '../messages';
+import { compareLabels } from '../tools';
 
 @Component({
   imports: [],
@@ -21,6 +22,11 @@ export class Selector implements FormValueControl<string> {
     loader: async ({ params }) => params?.getKeyList() ?? [],
   });
   readonly uniqueId = crypto.randomUUID();
+  readonly sortedOptions = computed(() =>
+    (this.currentKeyList() ?? [])
+      .flatMap(({ key, value }) => (value === null ? [] : [{ key, value }]))
+      .sort((a, b) => compareLabels(a.value, b.value)),
+  );
   readonly key = model<number | undefined>(undefined);
   readonly value = model('');
   readonly touched = input(false);

@@ -13,7 +13,7 @@
 
       <div class="delete">
         @if (sessionLoaded()) {
-          <a class="text-button" (click)="deleteAlbum()" >{{ t('DELETE') }} 🗙</a>
+          <a class="text-button delete" (click)="deleteAlbum()" >{{ t('DELETE') }} 🗙</a>
         }
       </div>
 
@@ -50,7 +50,7 @@
                         <td class="tools">
                           @if (sessionLoaded()) {
                             <a class="text-button" (click)="editTrack(track.trackId)">✎</a><span> </span>
-                            <a class="text-button" (click)="deleteTrack(track.trackId)">🗙</a>
+                            <a class="text-button delete" (click)="deleteTrack(track.trackId)">🗙</a>
                           }
                         </td>
                         <td class="genre">{{ track.genreName }}</td>

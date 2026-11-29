@@ -76,6 +76,10 @@ button:focus-visible {
     font-size: 1.25rem;
     padding: 0;
   }
+
+  &.delete {
+    color: var(--error_color);
+  }
 }
 
 .load-error {

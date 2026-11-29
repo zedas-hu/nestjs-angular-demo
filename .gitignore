@@ -13,3 +13,5 @@
 **/.idea/
 **/.vscode/
 _*
+
+/database/data/chinook.db

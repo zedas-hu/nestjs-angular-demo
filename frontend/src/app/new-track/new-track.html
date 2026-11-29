@@ -24,10 +24,8 @@
           [attr.aria-invalid]="trackForm.genreId().touched() && trackForm.genreId().invalid()"
         >
           <option value="">{{ t('SELECT_GENRE') }}</option>
-          @if (options.hasValue()) {
-            @for (genre of options.value().genres; track genre.genreId) {
-              <option [value]="genre.genreId">{{ genre.name }}</option>
-            }
+          @for (genre of sortedGenres(); track genre.genreId) {
+            <option [value]="genre.genreId">{{ genre.name }}</option>
           }
         </select>
       </label>
@@ -44,10 +42,8 @@
           [attr.aria-invalid]="trackForm.mediaTypeId().touched() && trackForm.mediaTypeId().invalid()"
         >
           <option value="">{{ t('SELECT_MEDIA_TYPE') }}</option>
-          @if (options.hasValue()) {
-            @for (mediaType of options.value().mediaTypes; track mediaType.mediaTypeId) {
-              <option [value]="mediaType.mediaTypeId">{{ mediaType.name }}</option>
-            }
+          @for (mediaType of sortedMediaTypes(); track mediaType.mediaTypeId) {
+            <option [value]="mediaType.mediaTypeId">{{ mediaType.name }}</option>
           }
         </select>
       </label>

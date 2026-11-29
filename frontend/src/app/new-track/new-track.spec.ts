@@ -27,10 +27,10 @@ describe('NewTrack', () => {
   beforeEach(async () => {
     apiMock = vi.fn<ApiStubHandler>(({ url }: HttpRequest<unknown>) => {
       if (url === '/api/genres') {
-        return { body: [{ genreId: 2, name: 'Rock' }] };
+        return { body: [{ genreId: 2, name: 'Rock' }, { genreId: 5, name: 'Ambient' }] };
       }
       if (url === '/api/media-types') {
-        return { body: [{ mediaTypeId: 1, name: 'MPEG audio file' }] };
+        return { body: [{ mediaTypeId: 1, name: 'MPEG audio file' }, { mediaTypeId: 3, name: 'AAC audio file' }] };
       }
       return { status: 201, body: {} };
     });
@@ -49,6 +49,15 @@ describe('NewTrack', () => {
 
   it('should create', () => {
     expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  it('sorts genre and media type options by name', () => {
+    const optionLabels = (id: string) => Array.from(
+      fixture.nativeElement.querySelectorAll(`#${id} option`) as NodeListOf<HTMLOptionElement>,
+    ).slice(1).map(option => option.textContent?.trim());
+
+    expect(optionLabels('track-genre')).toEqual(['Ambient', 'Rock']);
+    expect(optionLabels('track-media-type')).toEqual(['AAC audio file', 'MPEG audio file']);
   });
 
   it('creates a track using the current album and converts the entered duration to milliseconds', async () => {

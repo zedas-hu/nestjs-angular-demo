@@ -51,7 +51,7 @@ Sign-in is **symbolic and for demonstration only**: choose an employee from the 
 
 ## Run locally
 
-Requirements: Node.js 24 and npm 12. The database file is `database/data/chinook.db`.
+Requirements: Node.js 24 and npm 12.
 
 From the repository root, install the npm workspace dependencies:
 
@@ -59,19 +59,20 @@ From the repository root, install the npm workspace dependencies:
 npm install
 ```
 
-Set the database URL and a session secret of at least 32 characters, then start both the NestJS backend and Angular development server. In PowerShell:
+Prepare the demo with the setup script. It creates `backend/.env` from `backend/.env.example` with a generated `SESSION_SECRET`, and copies the seed database `database/seed/chinook.db` to `database/data/chinook.db`:
 
 ```powershell
-$env:DB_URL = "../database/data/chinook.db"
-$env:SESSION_SECRET = "replace-with-at-least-32-characters"
-npm run dev
+.\setup-demo.ps1
 ```
 
-On macOS/Linux, use:
+The script is safe to rerun. An existing `backend/.env` keeps its valid secret, and an existing `database/data/chinook.db` is kept. Options:
+
+- `-Force` regenerates `SESSION_SECRET`, which invalidates existing login sessions.
+- `-ResetDatabase` restores the database from the seed and discards local data changes. Stop the backend first.
+
+To do it by hand (also on macOS/Linux), copy `backend/.env.example` to `backend/.env`, set `SESSION_SECRET` to at least 32 characters, and copy the seed database to `database/data/chinook.db`. `backend/.env` contains `DB_URL` and `SESSION_SECRET`. Both `backend/.env` and `database/data/chinook.db` are git-ignored, so keep the secret and the database out of the repository. The backend loads `backend/.env` from its own directory when started through npm, so no shell variables are needed. Then start both the NestJS backend and the Angular development server:
 
 ```bash
-export DB_URL=../database/data/chinook.db
-export SESSION_SECRET=replace-with-at-least-32-characters
 npm run dev
 ```
 
@@ -79,13 +80,17 @@ Open the frontend at [http://localhost:4200](http://localhost:4200). Its develop
 
 ## Run with Docker Compose
 
-Set `SESSION_SECRET` in the shell or a root `.env` file, then run:
+Compose reads `SESSION_SECRET` from the same `backend/.env` file and mounts `database/data` into the backend container, so run the setup script first as described in [Run locally](#run-locally). Then run:
 
 ```bash
 docker compose up --build
 ```
 
 The application is available at [http://localhost:8080](http://localhost:8080). Compose mounts `database/data` into the backend container and configures the SQLite database URL.
+
+After the first build, `npm run docker:up` starts the stack in the background and `npm run docker:down` stops it.
+
+The backend trusts `X-Forwarded-*` headers only from the addresses listed in `TRUSTED_PROXIES`. It is empty by default, which is correct for this stack. If you put your own proxy in front of the frontend container, add its address to `backend/.env`.
 
 ## Tests
 

@@ -1,8 +1,9 @@
-import { Component, effect, ElementRef, inject, output, resource, signal, untracked, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, output, resource, signal, untracked, viewChild } from '@angular/core';
 import { TranslationService, Translator } from '../i18n/translation.service';
 import { MessagesService } from '../messages';
 import type { EmployeeRecord } from '@demo/shared';
 import { LoginService } from './login.service';
+import { compareLabels } from '../tools';
 
 @Component({
   selector: 'app-login',
@@ -23,6 +24,10 @@ export class LoginComponent {
     params: () => true,
     loader: ({ abortSignal }) => this.loginService.getEmployees(abortSignal),
   });
+  readonly sortedEmployees = computed(() =>
+    [...(this.employees.hasValue() ? this.employees.value() : [])]
+      .sort((a, b) => compareLabels(a.lastName, b.lastName) || compareLabels(a.firstName, b.firstName)),
+  );
 
   constructor() {
     effect(() => {

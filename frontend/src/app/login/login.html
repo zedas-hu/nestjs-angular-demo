@@ -12,10 +12,8 @@
           [disabled]="!employees.hasValue() || submitting()"
         >
           <option value="">{{ t('SELECT_EMPLOYEE') }}</option>
-          @if (employees.hasValue()) {
-            @for (employee of employees.value(); track employee.employeeId) {
-              <option [value]="employee.email">{{ employee.firstName }} {{ employee.lastName }}</option>
-            }
+          @for (employee of sortedEmployees(); track employee.employeeId) {
+            <option [value]="employee.email">{{ employee.firstName }} {{ employee.lastName }}</option>
           }
         </select>
       </label>

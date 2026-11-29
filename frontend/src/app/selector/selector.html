@@ -8,11 +8,7 @@
   (blur)="onBlur()"
 />
 <datalist [id]="uniqueId">
-    @if (keyList.hasValue()) {
-        @for (r of keyList.value(); track r.key) {
-            @if (r.value !== null) {
-                <option [value]="r.value">{{ r.value }}</option>
-            }
-        }
+    @for (option of sortedOptions(); track option.key) {
+        <option [value]="option.value">{{ option.value }}</option>
     }
 </datalist>
